@@ -14,10 +14,13 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-RUN playwright install --with-deps firefox \
+ARG INSTALL_BROWSER=false
+RUN if [ "$INSTALL_BROWSER" = "true" ]; then \
+      playwright install --with-deps firefox; \
+    fi \
     && rm -rf /var/lib/apt/lists/*
 
-COPY config.py storage.py scraper.py ui.py index.py ./
+COPY config.py storage.py scraper.py railway_api.py ui.py index.py ./
 
 RUN useradd --create-home --uid 10001 app \
     && mkdir -p /app/data \

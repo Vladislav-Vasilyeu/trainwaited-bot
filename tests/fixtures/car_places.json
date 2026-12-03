@@ -1,0 +1,79 @@
+{
+  "trainNumber": "007М",
+  "carType": "Плацкартный",
+  "fromCode": "2100001",
+  "toCode": "2100035",
+  "allow_order": true,
+  "tariffs": [
+    {
+      "type": "Плацкартный (3Б)",
+      "price_byn": "29,27",
+      "is_car_for_disabled": false,
+      "isBicycle": false,
+      "cars": [
+        {
+          "number": "02",
+          "ticket_selling_allowed": true,
+          "upperPlaces": 14,
+          "upperSidePlaces": 6,
+          "lowerPlaces": 11,
+          "lowerSidePlaces": 6,
+          "totalPlaces": 37
+        },
+        {
+          "number": "07",
+          "ticket_selling_allowed": true,
+          "upperPlaces": 13,
+          "upperSidePlaces": 5,
+          "lowerPlaces": 11,
+          "lowerSidePlaces": 4,
+          "totalPlaces": 33
+        },
+        {
+          "number": "09",
+          "ticket_selling_allowed": true,
+          "upperPlaces": 8,
+          "upperSidePlaces": 5,
+          "lowerPlaces": 2,
+          "lowerSidePlaces": 2,
+          "totalPlaces": 17
+        }
+      ]
+    },
+    {
+      "type": "Плацкартный (3Э)",
+      "price_byn": "29,27",
+      "is_car_for_disabled": false,
+      "isBicycle": false,
+      "cars": [
+        {
+          "number": "01",
+          "ticket_selling_allowed": true,
+          "upperPlaces": 13,
+          "upperSidePlaces": 6,
+          "lowerPlaces": 7,
+          "lowerSidePlaces": 6,
+          "totalPlaces": 32
+        },
+        {
+          "number": "03",
+          "ticket_selling_allowed": true,
+          "upperPlaces": 13,
+          "upperSidePlaces": 4,
+          "lowerPlaces": 2,
+          "lowerSidePlaces": 3,
+          "totalPlaces": 22
+        },
+        {
+          "number": "08",
+          "ticket_selling_allowed": true,
+          "upperPlaces": 8,
+          "upperSidePlaces": 7,
+          "lowerPlaces": 12,
+          "lowerSidePlaces": 5,
+          "totalPlaces": 32
+        }
+      ]
+    }
+  ]
+}

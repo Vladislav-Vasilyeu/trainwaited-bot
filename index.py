@@ -17,8 +17,9 @@ from telegram.ext import (
     filters,
 )
 
-from config import CHECK_INTERVAL, MAX_CONCURRENT_CHECKS, TIMEZONE, TOKEN
+from config import CHECK_INTERVAL, MAX_CONCURRENT_CHECKS, TIMEZONE, TOKEN, validate_railway_settings
 from scraper import (
+    RailwayAPIError,
     RailwayVerificationError,
     StationLookupError,
     check_tickets,
@@ -444,7 +445,7 @@ async def process_date_and_search(update: Update, context: ContextTypes.DEFAULT_
         f"🔍 Ищу поезда на <b>{date_display}</b>\n"
         f"📍 {escape(_station_label(context, 'from'))} → "
         f"{escape(_station_label(context, 'to'))}\n\n"
-        "⏳ Это может занять до 25 секунд..."
+        "⏳ Получаю актуальное расписание БЖД…"
     )
 
     if update.callback_query:
@@ -478,6 +479,15 @@ async def process_date_and_search(update: Update, context: ContextTypes.DEFAULT_
                 reply_markup=retry_keyboard(),
                 parse_mode="HTML",
             )
+        return ConversationHandler.END
+
+    except RailwayAPIError:
+        error_text = (
+            "⚠️ Не удалось получить корректный ответ БЖД.\n\n"
+            "Подписка не создана. Попробуйте ещё раз немного позже."
+        )
+        message = update.callback_query.message if update.callback_query else wait_msg
+        await message.edit_text(error_text, reply_markup=retry_keyboard())
         return ConversationHandler.END
 
     context.user_data["trains_found"] = trains
@@ -765,31 +775,20 @@ async def _check_single_subscription(
     schedule = train_schedule_label(sub)
     pref = preference_label(sub)
 
-    if status == "page_error":
-        if is_first_check:
-            await context.bot.send_message(
-                user_id,
-                "❌ Не удалось загрузить расписание. Повторю при следующей проверке.",
-                reply_markup=MAIN_KEYBOARD,
+    if status in {"page_error", "train_not_found", "error"}:
+        text = {
+            "page_error": "⚠️ БЖД временно ограничила доступ. Повторю при следующей проверке.",
+            "train_not_found": f"ℹ️ Поезд <b>{escape(train_num)}</b> не найден на эту дату. Продолжаю следить.",
+            "error": "⚠️ Не удалось получить данные БЖД. Это не означает, что билетов нет. Повторю позже.",
+        }[status]
+        if edit_message:
+            await edit_message.edit_text(
+                text, parse_mode="HTML",
+                reply_markup=subscriptions_list_keyboard(get_user_subs(user_id)),
             )
-        return
-
-    if status == "train_not_found":
-        if is_first_check:
+        elif is_first_check:
             await context.bot.send_message(
-                user_id,
-                f"❌ Поезд <b>{escape(train_num)}</b> не найден на эту дату.",
-                parse_mode="HTML",
-                reply_markup=MAIN_KEYBOARD,
-            )
-        return
-
-    if status == "error":
-        if is_first_check:
-            await context.bot.send_message(
-                user_id,
-                "⚠️ Ошибка при чтении данных. Повторю позже.",
-                reply_markup=MAIN_KEYBOARD,
+                user_id, text, parse_mode="HTML", reply_markup=MAIN_KEYBOARD,
             )
         return
 
@@ -1000,6 +999,7 @@ def _conversation_menu_handlers() -> list[MessageHandler]:
 
 
 def main():
+    validate_railway_settings()
     if not TOKEN:
         raise RuntimeError("BOT_TOKEN is not set. Add it to the environment or .env file.")
 

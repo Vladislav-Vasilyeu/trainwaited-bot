@@ -1,6 +1,9 @@
 services:
   trainwaited-bot:
-    build: .
+    build:
+      context: .
+      args:
+        INSTALL_BROWSER: ${INSTALL_BROWSER:-false}
     container_name: trainwaited-bot
     restart: unless-stopped
     env_file:

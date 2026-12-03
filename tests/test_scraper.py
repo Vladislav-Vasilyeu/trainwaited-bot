@@ -43,10 +43,17 @@ class SeatFilterTests(unittest.TestCase):
 
 
 class RouteUrlTests(unittest.TestCase):
+    def setUp(self):
+        for name, value in (("RAILWAY_BASE_URL", "https://railway.test"), ("RAILWAY_ROUTE_PATH", "/test/timetable/")):
+            patcher = patch.object(scraper, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
     def test_station_names_are_encoded_in_query(self):
         url = _route_url("Минск-Пассажирский", "Брест & вокзал", "2026-12-31")
         parsed = urlparse(url)
-        self.assertEqual(parsed.netloc, "pass.rw.by")
+        self.assertEqual(parsed.netloc, "railway.test")
+        self.assertEqual(parsed.path, "/test/timetable/")
         self.assertEqual(
             parse_qs(parsed.query),
             {
@@ -127,6 +134,12 @@ class SeatPreferenceCallbackTests(unittest.TestCase):
 
 
 class TicketCheckTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        source = patch.object(scraper, "RAILWAY_SOURCE", "browser")
+        source.start()
+        self.addCleanup(source.stop)
+        scraper._cache.clear()
+
     async def test_station_search_reads_suggestions_from_the_page_widget(self):
         page = AsyncMock()
         page.title.return_value = "Schedule"

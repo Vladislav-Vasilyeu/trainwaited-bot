@@ -1,0 +1,42 @@
+{
+  "trainNumber": "727Б",
+  "carType": "Сидячий",
+  "fromCode": "2100001",
+  "toCode": "2100035",
+  "allow_order": true,
+  "tariffs": [
+    {
+      "type": " (2П)",
+      "price_byn": "30,99",
+      "is_car_for_disabled": false,
+      "isBicycle": false,
+      "cars": [
+        {
+          "number": "01",
+          "ticket_selling_allowed": true,
+          "totalPlaces": 5
+        },
+        {
+          "number": "02",
+          "ticket_selling_allowed": true,
+          "totalPlaces": 20
+        },
+        {
+          "number": "03",
+          "ticket_selling_allowed": true,
+          "totalPlaces": 27
+        },
+        {
+          "number": "04",
+          "ticket_selling_allowed": true,
+          "totalPlaces": 12
+        },
+        {
+          "number": "05",
+          "ticket_selling_allowed": true,
+          "totalPlaces": 34
+        }
+      ]
+    }
+  ]
+}

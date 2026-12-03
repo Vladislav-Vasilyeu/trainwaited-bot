@@ -7,7 +7,17 @@ from urllib.parse import urlencode
 from playwright.async_api import TimeoutError as PlaywrightTimeout
 from playwright.async_api import async_playwright
 
-from config import BROWSER, CACHE_TTL, HEADLESS, MAX_CONCURRENT_CHECKS
+from config import (
+    BROWSER, CACHE_TTL, HEADLESS, MAX_CONCURRENT_CHECKS, RAILWAY_SOURCE,
+    RAILWAY_BASE_URL, RAILWAY_ROUTE_PATH,
+)
+from railway_api import (
+    RailwayAPIError,
+    RailwayClient,
+    RailwayVerificationError,
+    StationLookupError,
+    parse_station_suggestions,
+)
 
 _playwright = None
 _browser = None
@@ -15,36 +25,20 @@ _context = None
 _browser_lock = None
 _semaphore = asyncio.Semaphore(MAX_CONCURRENT_CHECKS)
 _cache: dict[tuple, tuple[float, dict]] = {}
+_api = None
 
 
-class RailwayVerificationError(RuntimeError):
-    pass
-
-
-class StationLookupError(RuntimeError):
-    pass
+def get_api() -> RailwayClient:
+    global _api
+    if _api is None:
+        _api = RailwayClient()
+    return _api
 
 
 CAR_TYPE_CODES = {
     "platzkart": "3",
     "coupe": "4",
 }
-
-
-def parse_station_suggestions(raw_suggestions: object) -> list[dict[str, str]]:
-    if not isinstance(raw_suggestions, list):
-        raise StationLookupError("Railway site returned invalid station suggestions")
-
-    suggestions = []
-    for item in raw_suggestions:
-        if not isinstance(item, dict):
-            continue
-        label = str(item.get("label") or "").strip()
-        value = str(item.get("value") or "").strip()
-        exp = str(item.get("exp") or "").strip()
-        if label and value and exp:
-            suggestions.append({"label": label, "value": value, "exp": exp})
-    return suggestions
 
 
 async def get_context():
@@ -74,7 +68,10 @@ async def get_context():
 
 
 async def close_browser():
-    global _browser, _playwright, _context, _browser_lock
+    global _browser, _playwright, _context, _browser_lock, _api
+    if _api is not None:
+        await _api.close()
+        _api = None
     if _browser_lock is None:
         return
     async with _browser_lock:
@@ -108,7 +105,7 @@ def _route_url(
     if to_exp:
         params["to_exp"] = to_exp
     query = urlencode(params)
-    return f"https://pass.rw.by/ru/route/?{query}"
+    return f"{RAILWAY_BASE_URL}{RAILWAY_ROUTE_PATH}?{query}"
 
 
 def _cache_key(
@@ -193,6 +190,16 @@ async def search_stations(query: str) -> list[dict[str, str]]:
     query = query.strip()
     if len(query) < 2:
         return []
+    if RAILWAY_SOURCE == "browser":
+        return await _search_stations_browser(query)
+    async with _semaphore:
+        return await get_api().search_stations(query)
+
+
+async def _search_stations_browser(query: str) -> list[dict[str, str]]:
+    query = query.strip()
+    if len(query) < 2:
+        return []
 
     page = None
     try:
@@ -200,7 +207,7 @@ async def search_stations(query: str) -> list[dict[str, str]]:
             context = await get_context()
             page = await context.new_page()
             await page.goto(
-                "https://pass.rw.by/ru/route/",
+                f"{RAILWAY_BASE_URL}{RAILWAY_ROUTE_PATH}",
                 wait_until="domcontentloaded",
                 timeout=45000,
             )
@@ -412,6 +419,8 @@ async def _check_tickets_sync(
                 code = car_type_code or ticket_items[0].get("car_type_code", "3")
                 stage = "reading seat details"
                 seats = await _fetch_seat_details(page, row, code)
+                if not seats:
+                    raise RailwayAPIError("Browser did not load seat details")
                 matched = count_matching_seats(seats, seat_filter)
                 if matched <= 0:
                     return {
@@ -517,6 +526,14 @@ async def fetch_trains_list(
     to_exp: str | None = None,
 ):
     async with _semaphore:
+        if RAILWAY_SOURCE == "api":
+            trains = await get_api().timetable(
+                _route_url(from_station, to_station, date, from_exp, to_exp)
+            )
+            return [
+                {key: train[key] for key in ("number", "departure", "arrival", "duration")}
+                for train in trains
+            ]
         return await _fetch_trains_sync(
             from_station,
             to_station,
@@ -525,6 +542,50 @@ async def fetch_trains_list(
             from_exp=from_exp,
             to_exp=to_exp,
         )
+
+
+async def _check_tickets_api(
+    from_station, to_station, date, train_num,
+    car_type=None, seat_filter=None, from_exp=None, to_exp=None,
+):
+    url = _route_url(from_station, to_station, date, from_exp, to_exp)
+    base = {"url": url, "items": [], "seats": {}}
+    try:
+        trains = await get_api().timetable(url)
+        train = next((train for train in trains if train["number"] == train_num), None)
+        if train is None:
+            return {**base, "status": "train_not_found"}
+        if train["availability"] == "no_tickets":
+            return {**base, "status": "no_tickets"}
+        if train["availability"] != "available":
+            raise RailwayAPIError("Timetable has no reliable ticket availability")
+        if car_type and car_type not in CAR_TYPE_CODES:
+            raise RailwayAPIError("Unknown carriage preference")
+        code = CAR_TYPE_CODES.get(car_type or "")
+        requests = [request for request in train["car_requests"] if not code or request["car_type"] == code]
+        items, seats = [], {}
+        for request in requests:
+            details = await get_api().car_places(train["route"], train_num, request)
+            items.extend(details["items"])
+            if seat_filter and seat_filter != "any" and details["items"] and not details["counts_complete"]:
+                raise RailwayAPIError("API did not return a complete seat breakdown")
+            for label, amount in details["seats"].items():
+                seats[label] = seats.get(label, 0) + amount
+        if not items:
+            return {**base, "status": "no_tickets"}
+        result = {**base, "status": "tickets", "items": items, "seats": seats}
+        if seat_filter and seat_filter != "any":
+            matched = count_matching_seats(seats, seat_filter)
+            result["matched_seats"] = matched
+            if matched <= 0:
+                result["status"] = "no_matching_seats"
+        return result
+    except RailwayVerificationError:
+        logging.warning("Railway HTTP request returned a verification page")
+        return {**base, "status": "page_error"}
+    except RailwayAPIError as error:
+        logging.warning("Railway API check failed: %s", error)
+        return {**base, "status": "error"}
 
 
 async def check_tickets(
@@ -537,6 +598,15 @@ async def check_tickets(
     from_exp: str | None = None,
     to_exp: str | None = None,
 ):
+    if RAILWAY_SOURCE == "api":
+        # The HTTP client caches individual responses and shares concurrent
+        # requests. A second result cache would extend the age of stale data.
+        async with _semaphore:
+            return await _check_tickets_api(
+                from_station, to_station, date, train_num,
+                car_type=car_type, seat_filter=seat_filter,
+                from_exp=from_exp, to_exp=to_exp,
+            )
     key = _cache_key(
         from_station, to_station, date, train_num, car_type, seat_filter, from_exp, to_exp
     )
@@ -550,6 +620,9 @@ async def check_tickets(
         return cached[1]
 
     async with _semaphore:
+        cached = _cache.get(key)
+        if cached and time.monotonic() - cached[0] < CACHE_TTL:
+            return cached[1]
         result = await _check_tickets_sync(
             from_station,
             to_station,
@@ -561,7 +634,7 @@ async def check_tickets(
             to_exp=to_exp,
         )
 
-    if result.get("status") != "error":
+    if result.get("status") in {"tickets", "no_tickets", "no_matching_seats", "train_not_found"}:
         _cache[key] = (time.monotonic(), result)
         if len(_cache) > 1000:
             oldest_key = min(_cache, key=lambda cached_key: _cache[cached_key][0])
