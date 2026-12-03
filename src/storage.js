@@ -4,29 +4,40 @@ import { dirname, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { todayISO, validDate } from './dates.js';
 
+export function parseSubscriptionData(text) {
+  const data = JSON.parse(text.replace(/^\uFEFF/, ''));
+  if (!data || Array.isArray(data) || typeof data !== 'object') throw new Error('Invalid subscription store');
+  for (const [user, subs] of Object.entries(data)) {
+    if (!/^\d+$/.test(user) || !Array.isArray(subs)) throw new Error('Invalid user subscriptions');
+    const ids = new Set();
+    for (const sub of subs) {
+      if (!sub || !['id', 'train', 'from', 'to'].every(key => typeof sub[key] === 'string' && sub[key])
+          || !validDate(sub.date) || ids.has(sub.id)) throw new Error('Invalid saved subscription');
+      ids.add(sub.id);
+    }
+  }
+  return data;
+}
+
 export class SubscriptionStore {
   #data = {};
   #queue = Promise.resolve();
-  constructor(file, { today = todayISO } = {}) { this.file = resolve(file); this.today = today; }
+  constructor(file, { today = todayISO, backend = null } = {}) {
+    this.file = resolve(file); this.today = today; this.backend = backend;
+  }
 
   async load() {
     let text;
-    try { text = await readFile(this.file, 'utf8'); }
+    try { text = this.backend ? await this.backend.read() : await readFile(this.file, 'utf8'); }
     catch (error) { if (error.code === 'ENOENT') return; throw error; }
-    const data = JSON.parse(text.replace(/^\uFEFF/, ''));
-    if (!data || Array.isArray(data) || typeof data !== 'object') throw new Error('Invalid subscription store');
-    for (const [user, subs] of Object.entries(data)) {
-      if (!/^\d+$/.test(user) || !Array.isArray(subs)) throw new Error('Invalid user subscriptions');
-      const ids = new Set();
-      for (const sub of subs) {
-        if (!sub || !['id', 'train', 'from', 'to'].every(key => typeof sub[key] === 'string' && sub[key])
-            || !validDate(sub.date) || ids.has(sub.id)) throw new Error('Invalid saved subscription');
-        ids.add(sub.id);
-      }
-    }
+    if (text === null) return;
+    const data = parseSubscriptionData(text);
     // The v1 user -> subscriptions JSON schema is preserved. Keep a one-time
     // copy before v2 can expire or modify existing subscriptions.
-    try { await copyFile(this.file, `${this.file}.pre-v2.bak`, constants.COPYFILE_EXCL); }
+    try {
+      if (this.backend) await this.backend.backup(text);
+      else await copyFile(this.file, `${this.file}.pre-v2.bak`, constants.COPYFILE_EXCL);
+    }
     catch (error) { if (error.code !== 'EEXIST') throw error; }
     this.#data = data;
     await this.cleanup();
@@ -54,6 +65,7 @@ export class SubscriptionStore {
   }
 
   async #write(data) {
+    if (this.backend) return this.backend.write(data);
     await mkdir(dirname(this.file), { recursive: true });
     const temp = `${this.file}.${randomUUID()}.tmp`;
     let handle;

@@ -12,6 +12,8 @@ export function readConfig(env = process.env) {
     }
     return value;
   };
+  const storageBackend = env.STORAGE_BACKEND || (env.VERCEL ? 'redis' : 'file');
+  if (!['file', 'redis'].includes(storageBackend)) throw new Error('Invalid STORAGE_BACKEND');
   return {
     token: env.BOT_TOKEN?.trim() || '',
     subscriptionsFile: env.SUBSCRIPTIONS_FILE || 'subscriptions.json',
@@ -27,6 +29,10 @@ export function readConfig(env = process.env) {
     timetableBaseUrl: env.RAILWAY_TIMETABLE_BASE_URL?.trim().replace(/\/+$/, '') || '',
     timetablePath: env.RAILWAY_TIMETABLE_PATH?.trim() || '',
     apiKey: env.RAILWAY_API_KEY?.trim() || '',
+    storageBackend,
+    redisUrl: env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL || '',
+    redisToken: env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_TOKEN || '',
+    redisPrefix: env.REDIS_KEY_PREFIX || 'trainwaited:v2',
   };
 }
 
