@@ -1,9 +1,6 @@
 services:
   trainwaited-bot:
-    build:
-      context: .
-      args:
-        INSTALL_BROWSER: ${INSTALL_BROWSER:-false}
+    build: .
     container_name: trainwaited-bot
     restart: unless-stopped
     env_file:
@@ -12,8 +9,8 @@ services:
       - trainwaited-data:/app/data
     environment:
       - SUBSCRIPTIONS_FILE=/app/data/subscriptions.json
-      - HEADLESS=true
-      - BROWSER=firefox
+      - NODE_ENV=production
+    stop_grace_period: 30s
 
 volumes:
   trainwaited-data:

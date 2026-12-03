@@ -1,1 +1,1 @@
-worker: python index.py
+worker: node src/index.js

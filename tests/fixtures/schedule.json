@@ -1,0 +1,272 @@
+{
+  "e": {
+    "exceptions": "",
+    "friendly": ""
+  },
+  "routes": [
+    {
+      "index": 0,
+      "is_main_from": "1",
+      "is_main_to": "1",
+      "train_type": "international",
+      "car_accessory": "",
+      "train_number": "007М",
+      "train_thread": "",
+      "title": "МОСКВА БЕЛ - БРЕСТ ЦЕН",
+      "title_station_from": "Москва Белорусская",
+      "title_station_to": "Брест-Центральный",
+      "from_station": "2100001",
+      "from_station_exp": "2100001",
+      "from_station_db": "Минск-Пассажирский",
+      "from_time": 1796357040,
+      "from_time_local": 1796357040,
+      "to_station": "2100035",
+      "to_station_exp": "2100035",
+      "to_station_db": "Брест-Центральный",
+      "to_time": 1796371080,
+      "to_time_local": 1796371080,
+      "duration": "03:54",
+      "duration_minutes": 234,
+      "car_category": "",
+      "places": [
+        {
+          "car_type": 3,
+          "free_seats": "",
+          "price": "",
+          "price_type": "",
+          "price_multi": [
+            {
+              "places": 77,
+              "prices": [
+                29.27
+              ],
+              "classservice": "3Б",
+              "is_bike_allowed": false,
+              "is_special": false,
+              "tariff_service": 7.72,
+              "time_in_way": "03:54"
+            },
+            {
+              "places": 78,
+              "prices": [
+                29.27
+              ],
+              "classservice": "3Э",
+              "is_bike_allowed": false,
+              "is_special": false,
+              "tariff_service": 7.72,
+              "time_in_way": "03:54"
+            }
+          ],
+          "modificator": false
+        },
+        {
+          "car_type": 4,
+          "free_seats": "",
+          "price": "",
+          "price_type": "",
+          "price_multi": [
+            {
+              "places": 71,
+              "prices": [
+                48.19
+              ],
+              "classservice": "2К",
+              "is_bike_allowed": false,
+              "is_special": true,
+              "tariff_service": 12.07,
+              "time_in_way": "03:54"
+            },
+            {
+              "places": 51,
+              "prices": [
+                48.19
+              ],
+              "classservice": "2Ш",
+              "is_bike_allowed": false,
+              "is_special": false,
+              "tariff_service": 12.07,
+              "time_in_way": "03:54"
+            }
+          ],
+          "modificator": false
+        }
+      ],
+      "prices_by_direction": [],
+      "min_price": 29.27,
+      "train_days": "до 12.12, по четным",
+      "train_days_except": "",
+      "train_stops": "",
+      "is_left": false,
+      "from_date_part": "from_morning",
+      "to_date_part": "to_morning",
+      "service": "sspd",
+      "info": [
+        "Ж"
+      ],
+      "all_stations": [
+        "Москва Белорусская",
+        "Брест-Центральный"
+      ],
+      "route_tariffs": [],
+      "ticket_selling_allowed": true,
+      "is_special_train": false,
+      "is_bike_allowed": false,
+      "days_of_sale": 90,
+      "carrier_name": "ФПК",
+      "is_ukeb": false,
+      "is_ereg_possible": true,
+      "is_siop": true,
+      "is_class_train": false,
+      "is_fast_train": true,
+      "train_dep_date": "2026-12-04",
+      "ticket_selling_allowed_ex": {
+        "status": true
+      },
+      "is_by": true,
+      "from_time_formatted": "2026-12-04 07:04:00",
+      "from_time_formatted_local": "2026-12-04 07:04:00",
+      "to_time_formatted": "2026-12-04 10:58:00",
+      "to_time_formatted_local": "2026-12-04 10:58:00"
+    },
+    {
+      "index": 3,
+      "is_main_from": "1",
+      "is_main_to": "1",
+      "train_type": "interregional_business",
+      "car_accessory": "",
+      "train_number": "727Б",
+      "train_thread": "",
+      "title": "МИНСК ПАСС - БРЕСТ ЦЕН",
+      "title_station_from": "Минск-Пассажирский",
+      "title_station_to": "Брест-Центральный",
+      "from_station": "2100001",
+      "from_station_exp": "2100001",
+      "from_station_db": "Минск-Пассажирский",
+      "from_time": 1796368860,
+      "from_time_local": 1796368860,
+      "to_station": "2100035",
+      "to_station_exp": "2100035",
+      "to_station_db": "Брест-Центральный",
+      "to_time": 1796381940,
+      "to_time_local": 1796381940,
+      "duration": "03:38",
+      "duration_minutes": 218,
+      "car_category": "",
+      "places": [
+        {
+          "car_type": 2,
+          "free_seats": "",
+          "price": "",
+          "price_type": "",
+          "price_multi": [
+            {
+              "places": 82,
+              "prices": [
+                30.99
+              ],
+              "classservice": "2П",
+              "is_bike_allowed": false,
+              "is_special": false,
+              "time_in_way": "03:38"
+            }
+          ],
+          "modificator": false
+        }
+      ],
+      "prices_by_direction": [],
+      "min_price": 30.99,
+      "train_days": "до 12.12, ежедневно",
+      "train_days_except": "",
+      "train_stops": "",
+      "is_left": false,
+      "from_date_part": "from_morning",
+      "to_date_part": "to_aternoon",
+      "service": "sspd",
+      "info": [],
+      "all_stations": [
+        "Минск-Пассажирский",
+        "Брест-Центральный"
+      ],
+      "route_tariffs": [],
+      "ticket_selling_allowed": true,
+      "is_special_train": true,
+      "is_bike_allowed": false,
+      "days_of_sale": 45,
+      "carrier_name": "БЧ",
+      "is_ukeb": false,
+      "is_ereg_possible": true,
+      "is_siop": true,
+      "is_class_train": true,
+      "is_fast_train": true,
+      "train_dep_date": "2026-12-04",
+      "ticket_selling_allowed_ex": {
+        "status": true
+      },
+      "is_by": true,
+      "from_time_formatted": "2026-12-04 10:21:00",
+      "from_time_formatted_local": "2026-12-04 10:21:00",
+      "to_time_formatted": "2026-12-04 13:59:00",
+      "to_time_formatted_local": "2026-12-04 13:59:00"
+    },
+    {
+      "index": 5,
+      "is_main_from": "1",
+      "is_main_to": "1",
+      "train_type": "interregional_business",
+      "car_accessory": "",
+      "train_number": "725Ф",
+      "train_thread": "",
+      "title": "МИНСК ПАСС - БРЕСТ ЦЕН",
+      "title_station_from": "Минск-Пассажирский",
+      "title_station_to": "Брест-Центральный",
+      "from_station": "2100001",
+      "from_station_exp": "2100001",
+      "from_station_db": "Минск-Пассажирский",
+      "from_time": 1796385120,
+      "from_time_local": 1796385120,
+      "to_station": "2100035",
+      "to_station_exp": "2100035",
+      "to_station_db": "Брест-Центральный",
+      "to_time": 1796396580,
+      "to_time_local": 1796396580,
+      "duration": "03:11",
+      "duration_minutes": 191,
+      "car_category": "",
+      "places": [],
+      "prices_by_direction": [],
+      "min_price": 0,
+      "train_days": "до 12.12, ежедневно",
+      "train_days_except": "",
+      "train_stops": "",
+      "is_left": false,
+      "from_date_part": "from_aternoon",
+      "to_date_part": "to_evening",
+      "service": "sspd",
+      "info": [],
+      "all_stations": [
+        "Минск-Пассажирский",
+        "Брест-Центральный"
+      ],
+      "route_tariffs": [],
+      "ticket_selling_allowed": false,
+      "is_special_train": true,
+      "is_bike_allowed": false,
+      "days_of_sale": 45,
+      "carrier_name": "БЧ",
+      "is_ereg_possible": false,
+      "is_class_train": false,
+      "is_fast_train": false,
+      "ticket_selling_allowed_ex": {
+        "status": false,
+        "code": "no_places",
+        "type": "regular"
+      },
+      "is_by": true,
+      "from_time_formatted": "2026-12-04 14:52:00",
+      "from_time_formatted_local": "2026-12-04 14:52:00",
+      "to_time_formatted": "2026-12-04 18:03:00",
+      "to_time_formatted_local": "2026-12-04 18:03:00"
+    }
+  ]
+}
